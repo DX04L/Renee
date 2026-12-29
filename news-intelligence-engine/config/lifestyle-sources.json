@@ -128,6 +128,8 @@
     "videoStatus",
     "alsoReportedBy"
   ],
+  "maxWorkers": 2,
+  "minIntervalSeconds": 1.5,
   "sources": [
     {
       "id": "jp-inbound",
@@ -215,8 +217,18 @@
       "language": "ko",
       "kind": "news",
       "type": "googleNews",
-      "query": "웨이팅 맛집 OR 오픈런",
-      "window": "3d",
+      "query": "맛집 웨이팅 OR 줄서기",
+      "window": "7d",
+      "limit": 10
+    },
+    {
+      "id": "kr-food-trend",
+      "country": "KR",
+      "language": "ko",
+      "kind": "news",
+      "type": "googleNews",
+      "query": "디저트 인기 OR 편의점 신메뉴 품절",
+      "window": "7d",
       "limit": 10
     },
     {

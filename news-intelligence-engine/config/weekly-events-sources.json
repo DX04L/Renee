@@ -144,6 +144,8 @@
     "videoStatus",
     "alsoReportedBy"
   ],
+  "maxWorkers": 2,
+  "minIntervalSeconds": 1.5,
   "sources": [
     {
       "id": "gl-festival",

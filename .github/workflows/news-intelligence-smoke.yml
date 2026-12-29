@@ -40,6 +40,15 @@ jobs:
                             "acceptance": x["acceptance"], "coverage": x["coverage"],
                             "health": [(s["sourceId"], s["status"], s.get("count"), s.get("error")) for s in x["sourceHealth"]]},
                            ensure_ascii=False, indent=1))
+          cols = x["columns"]
+          seen = {}
+          for r in x["rows"]:
+              row = dict(zip(cols, r))
+              key = row["country"]
+              if seen.get(key, 0) < 4:
+                  seen[key] = seen.get(key, 0) + 1
+                  print(" sample", row["country"], row.get("tags") or row.get("kind"), row.get("dateHints") or "",
+                        (row["title"] or "")[:80], "|", row.get("publisher"), row.get("publishedAt"))
           PY
             [ "$code" = 0 ] || status=1
           done
