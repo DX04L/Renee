@@ -41,6 +41,10 @@ Config: `../wrangler.toml`. Static files: everything in the repo except what `.a
      Without it the site works but timers and rerun do not start anything.
 3. Open the LF tile 「新聞排程」 (owner-only at first). Add Renee or others in `/admin/`, or approve their request.
 
+## Live
+
+Production: https://renee.darren710404.workers.dev (Workers Builds, connected 2026-12-29).
+
 ## Tests
 
 `node --test worker/app.test.mjs` (Node 22, no network). Local run: `npx wrangler dev`.
