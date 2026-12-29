@@ -22,6 +22,7 @@ GitHub 為程式正本；無正式 API 網址。src/collect.py、config/breaking
 未驗證：排程端完整 collector、外部 API 呼叫、Cloud Run、品質/實際 token 節省、模型一致性、技術隔離。B 12/30 午報仍保留原試驗入口，DNS 不通即失敗。不得以此宣稱可上線。
 
 ## 7. 未完成清單
+2026-12-29 深夜更新：Renee 站（`worker/`、`wrangler.toml`，PR #3 已合併）提供 LF 帶入的 Google 登入、帳號管理 `/admin/`、新聞排程後台（伺服器校正時鐘、可改後台定時、重跑）與每 5 分鐘的定時觸發；執行目前走手動觸發的 GitHub Actions（`news-intelligence-publish.yml`，可選 profile，結果寫入 `data/<profile>/`）。LF PR #365 已合併上線（`/renee-auth/`、站主限定的「新聞排程」格子）。待 Owner：在 Cloudflare 用 Workers Builds 連 DX04L/Renee、設定 `SUPERUSER_EMAILS` 與 `GITHUB_TOKEN`（見 `worker/README.md`）。Cloud Run 取代 Actions 的計畫在 `docs/CLOUD-RUN-PLAN.md`，未部署。
 2026-12-29 晚更新：Owner 改為先完成三套程式。共用引擎在 DX04L/shared-engines `engines/news-intelligence`（PR #53 已合併，main 4848148），本 repo PR #2 以固定版本複製並新增 lifestyle、weekly-events profile；離線測試全過，真實 RSS 由 PR CI 驗證（39／79／111 筆）。GPT 串接、Cloud Run 暫緩。
 P0：Owner 手動開通 Cloud Run 測試（先確認帳務、認證與 GPT 可呼叫方式）；最小 endpoint 及一次排程 smoke；通過後部署 collector 並做完整非 AI 流程驗收；再經 Owner 同意更新 B 入口。若未及原定測試時間，標記無效並另約，不改 A。P1：同一截止時間獨立 A/B，對比題材、影音、來源、時效、覆蓋、補搜、錯漏、耗時與可取得的實際用量；無 token 數據只報代理指標。Owner 驗收後才切換。P2：共用引擎生活 profile、活動 profile，逐一驗收。P3：Program Execution Engine 架構及 Personal Digital Infrastructure 正本定位、repo 登錄/Anchor 待核實。
 盤點：main fb1e635；research/news-intelligence-pilot dd6f0a3 已有主線後續版本；test-write d503428 僅權限測試，不合併。交接前無 open PR。無其他待合併程式。私人排程快照含現行三組及 B/舊試驗。
