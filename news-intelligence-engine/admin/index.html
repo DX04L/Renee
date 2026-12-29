@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>新聞排程後台｜Renee</title>
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<header>
+  <div><h1>新聞排程後台</h1><nav class="top"></nav></div>
+  <div class="clock">
+    <div><span class="label">台北時間（伺服器校正）</span><strong id="taipei">--:--:--</strong></div>
+    <div><span class="label">與伺服器差</span><span id="offset">—</span></div>
+  </div>
+</header>
+<p id="banner" class="banner" hidden></p>
+<main id="profiles"><p class="muted">讀取中…</p></main>
+<section class="panel" id="schedulePanel" hidden>
+  <h2>後台定時（配合 ChatGPT 排程）</h2>
+  <p class="muted small">這裡改的是我們自己的蒐集時間：在 ChatGPT 報告前幾分鐘先抓好資料。ChatGPT 排程本身請在 ChatGPT 裡改，改完把時間同步到這裡。</p>
+  <form id="scheduleForm" class="edit"></form>
+  <p class="msg small" id="scheduleMsg"></p>
+</section>
+<section class="panel">
+  <h2>最近執行</h2>
+  <div id="runs" class="muted">讀取中…</div>
+</section>
+<section class="panel muted small">
+  <p>執行方式：<span id="runner"></span>。每筆資料都是「候選」，不是已查證新聞。</p>
+  <p>ChatGPT 排程時間來源：<span id="gptSource"></span>。</p>
+</section>
+<script src="admin.js" type="module"></script>
+</body>
+</html>

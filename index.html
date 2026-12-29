@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Renee</title>
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<header><div><h1>Renee</h1><nav class="top"></nav></div></header>
+<section class="panel">
+  <h2>專案</h2>
+  <div class="row"><a href="/news-intelligence-engine/admin/">新聞排程後台</a><span class="muted">News Intelligence Engine</span></div>
+</section>
+<section class="panel muted small">
+  <p>這個站直接發布 DX04L/Renee 的 main。新專案放進 repo 的資料夾、合併到 main 就會自動上線，不用另外發布。</p>
+</section>
+<script type="module">
+import { token, api, topBar } from "/assets/session.js";
+if (token()) api("/api/me").then(topBar).catch(() => {});
+else document.querySelector("nav.top").innerHTML = '<a href="/auth/">登入</a>';
+</script>
+</body>
+</html>
