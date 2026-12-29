@@ -11,3 +11,9 @@ The old publish workflow is manual-only diagnostic and is not required by GPT. T
 
 ## Scheduled host result (2026-12-29 19:21 Taipei)
 FAILED — connector successfully fetched both files at the pinned commit, but the isolated scheduled smoke returned no Python exit code, runId, or live RSS result. It did not identify the exact missing execution capability. Dev success is not scheduled-host success. B instructions and time are preserved, but first profile is not ready until scheduled execution is verified. No second profile work or extra recurring test. B must fail explicitly rather than pretend use of the collector.
+
+## 12/29 evening execution evidence (Taipei)
+- 20:55: scheduled container reported Python 3 available, connector read succeeded, temporary-file SHA mismatch; no collector exit code.
+- 20:59: direct pinned raw download runner verified by dev Python (both Git blob SHA-1 matched: collect.py 9cbd084b378881705d5f9d9fe541d11bf8faed58; config 57958da51d9585092c67d5218cffc9333e1587cb). Scheduled host actually started Python runner, exit 1 at raw.githubusercontent.com DNS resolution; no collector run or JSON.
+- 21:01: separate scheduled Python connectivity probe received DNS resolution failure for news.google.com, trends.google.com, and www.ttv.com.tw. Probe exit 0 only indicates handled errors; no source reached. No alternate network-capable shell/exec tool was confirmed.
+- Conclusion: scheduled Python execution itself confirmed; network access not demonstrated. Do not infer permanent restriction or circumvent DNS/network policies. Stop repeated attempts. B one-shot 12/30 12:00 remains bound to separate B chat, with pinned raw download + Git blob verification instructions; if unavailable report test failure, no ordinary search masquerading as program mode. No second profile development, new infrastructure or additional paid service. No A/B quality/token conclusion.
