@@ -1,6 +1,6 @@
 # News Intelligence Engine — V1
 
-Status: planning / not implemented | 2026-12-29
+Status: Phase 0 transport passed; single-report A/B pilot planned | 2026-12-29
 
 ## Purpose (Owner directive)
 
@@ -30,15 +30,20 @@ Source config → scheduled collector → normalize/cache/dedup → compact cand
 - 不建立新的付費 AI API，不擅自更換模型；若將來需程式呼叫 AI，沿用 Shared Engines ai-gateway，不重寫。V1 以不另呼叫模型為預設。
 - 先用 Node.js 22 + 成熟 RSS/HTML 套件 + JSON（或確有需要才 SQLite）。優先既有 runner / GitHub Actions；不先新增資料庫、Cloudflare 帳號或多服務架構。
 
-## Development sequence
+## Development sequence — Owner revision (2026-12-29)
 
-0. **Integration spike**：以一批小型、合法公開的候選 JSON 驗證原有 GPT 排程授權環境能讀取、查證並沿原介面出報；若無法，停止擴建並提出最小替代方式。
-1. **Source Registry + Collector**：先做韓日生活新聞代表性電視台及指定節目；RSS/API 優先，HTML 次之，必要才 Playwright。來源設定逐步擴充，不自建搜尋引擎。
-2. **Normalize + Incremental**：共用單一資料結構、時間戳、來源狀態、URL/hash/video ID、cache；保留新增進展，重複 run 不重發。
-3. **Evidence + Candidate JSON**：輸出原始網址、原文標題、短摘要、發布/事件時間、國家、影音連結/類型/可用性狀態；未播放驗證不得稱已驗證。初篩柔性排序，保留長尾候選。
-4. **First usable pilot**：韓日生活新聞的一次端到端驗收；補齊指定日本地方台、韓國節目與原始影片核實能力，再用同一引擎擴充 TW/KR/JP 即時及全球活動。
-5. **All three profiles**：三個候選輸出設定；中午與晚間共用增量，生活與週報重用前段資料。加入固定期限與失敗回退。
-6. **Minimal validation & switch**：原排程不變，先對照同一資訊截止時間的輸出；使用真實代表性報告核對三個 Profile 的必要規格、來源、時間、畫面與新題召回；只有品質不降低且資源指標改善才改原排程輔助讀取指令。保留原 Prompt 與一鍵回退，不建新 UI。初次成果即交付，後續依真實使用補正，不以固定 14 天等待作為 V1 原型交付門檻。
+1. **Phase 0 (PASS, transport only)**：一次性 GPT 排程已透過 GitHub Connector 讀回合成 JSON 的 probe、兩筆候選 ID/國家與 publishAllowed=false。未證實新聞品質或 Token 節省。
+2. **Phase 1 (single-profile MVP)**：先做台韓日即時新聞雷達，因最近五次成功 run 的中位耗時約 213 秒；韓日生活 651 秒、每週活動 483 秒。這是執行時間代理指標，不是實測 Token。先建立少量代表性 TW/KR/JP 固定來源及熱搜候選的 collector、正規化、增量與去重，生成 compact candidate JSON。以實際有效來源與時間戳驗證，不先開發另外兩個 Profile。
+3. **Phase 2 (one-round A/B)**：程式資料已可用後，複製「台韓日新聞雷達」原排程的完整 Prompt，只附加一段先讀指定 candidate JSON 的工具使用指令（驗證 schema、時效、來源健康；必要時補搜、交叉查證；讀取失敗或不足直接完整走原流程）。建立一個獨立、僅執行一次的 GPT 排程，對齊既有午報或晚報同一時段/資訊截止時間；新舊同時運行，原排程不改、不停，原報告格式及選題規則不變。原模型/推理設定能驗證才宣稱相同；如介面不能選擇，明確告知 Owner，不默默更換。
+4. **Phase 3 (comparison)**：Owner 比較兩份真實報告（題材、原始證據、最新事件、影音、適合專題程度），同時記錄實際可取得的模型 Token 或代理指標（執行耗時、資料量、搜尋/請求次數）。只有品質不退且資源改善才視為通過；不達標則修正，必要時另一次得到 Owner 同意的 A/B，不能無限自動重試。
+5. **Phase 4 (expand)**：第一個 Profile 經 Owner 驗收後，才逐步擴充韓日生活新聞、每週活動與人物雷達；各自採相同一次性 A/B 方法。原正式排程切換須 Owner 確認，不預先改寫。原型交付不設固定 14 天等待門檻。
+
+### V1 first pilot constraints
+
+- 不建立新的長期 GPT 排程；一輪測試完成便結束。第一輪只測一個 Profile，不一次平行複製三個。
+- 新任務名稱可標示 A/B 方便辨識，但報告內維持原時間標籤、版型、完整原 Prompt 及搜尋偏好。測試資料輸出不可冒充正式新聞。
+- 優先使用現成 GitHub Connector 交接小型資料，不另建 UI、AI Gateway 或不必要服務；不開 Browser，需人工網頁設定由 Owner 處理。
+- 最小測試即可：實際抓取與原始連結、JSON 契約、去重和 fallback，再進行同一輪 A/B。
 
 ## Acceptance
 
@@ -56,4 +61,4 @@ Source config → scheduled collector → normalize/cache/dedup → compact cand
 
 ## Next step
 
-Phase 0：先驗證原 GPT 排程對候選資料的可靠讀取；再開發 collector。詳見 TODO.md 與 core-ai/KICKOFF.md。
+Phase 1：先開發台韓日即時新聞雷達的最小 collector，資料確認可用後才建立一輪 A/B 測試排程。詳見 TODO.md 與 core-ai/KICKOFF.md。
