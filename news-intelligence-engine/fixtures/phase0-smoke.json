@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "mode": "synthetic_transport_test",
+  "publishAllowed": false,
+  "probe": "NIE-72B4-ONLY",
+  "items": [
+    {
+      "id": "fixture-kr-a1",
+      "country": "KR",
+      "language": "ko",
+      "title": "테스트 자료 — 뉴스 아님",
+      "publishedAt": "2026-12-29T00:00:00+09:00",
+      "sourceUrl": "https://example.com/nie-transport-fixture",
+      "videoStatus": "unknown"
+    },
+    {
+      "id": "fixture-jp-b2",
+      "country": "JP",
+      "language": "ja",
+      "title": "接続テスト — 報道ではありません",
+      "publishedAt": "2026-12-29T00:00:00+09:00",
+      "sourceUrl": "https://example.com/nie-transport-fixture-2",
+      "videoStatus": "unknown"
+    }
+  ]
+}
