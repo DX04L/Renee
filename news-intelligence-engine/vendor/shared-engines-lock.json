@@ -1,0 +1,12 @@
+{
+  "repository": "DX04L/shared-engines",
+  "revision": "fa54f0f8916ae64b75bbec925869cad242f1944f",
+  "ref": "feat/news-intelligence-engine (candidate, not merged)",
+  "files": {
+    "engines/news-intelligence/news_engine.py": {
+      "vendoredAs": "vendor/news_engine.py",
+      "gitBlobSha1": "5a934869cb67efe57f0e7c3b4a6d1e258254b54f"
+    }
+  },
+  "note": "Re-copy and update revision/blob after the shared-engines PR merges. tests/test_collect.py checks the blob."
+}

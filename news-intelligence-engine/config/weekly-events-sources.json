@@ -1,0 +1,259 @@
+{
+  "profile": "weekly-events",
+  "maxAgeHours": 168,
+  "utcOffsetHours": 8,
+  "countries": [
+    "GLOBAL",
+    "JP",
+    "KR",
+    "TW"
+  ],
+  "kinds": [
+    "news"
+  ],
+  "emptyIsDegraded": false,
+  "dateHintDays": 7,
+  "tags": {
+    "gameAnime": [
+      "Pokémon",
+      "Pokemon",
+      "ポケモン",
+      "포켓몬",
+      "寶可夢",
+      "esports",
+      "eスポーツ",
+      "e스포츠",
+      "アニメ",
+      "anime",
+      "cosplay",
+      "コスプレ"
+    ],
+    "concert": [
+      "concert",
+      "tour",
+      "コンサート",
+      "ライブ",
+      "콘서트",
+      "演唱會"
+    ],
+    "expo": [
+      "expo",
+      "exhibition",
+      "convention",
+      "trade show",
+      "展示会",
+      "博覧会",
+      "見本市",
+      "박람회",
+      "전시회",
+      "展覽",
+      "展"
+    ],
+    "foodFestival": [
+      "food festival",
+      "beer festival",
+      "グルメフェス",
+      "ビール",
+      "푸드 페스티벌",
+      "맥주 축제",
+      "美食展",
+      "啤酒節"
+    ],
+    "awards": [
+      "awards",
+      "award show",
+      "ceremony",
+      "授賞式",
+      "시상식",
+      "頒獎"
+    ],
+    "sports": [
+      "championship",
+      "tournament",
+      "final",
+      "marathon",
+      "大会",
+      "決勝",
+      "선수권",
+      "결승",
+      "錦標賽",
+      "決賽"
+    ],
+    "techSpectacle": [
+      "robot",
+      "robots",
+      "humanoid",
+      "drone",
+      "AI ",
+      "ロボット",
+      "ドローン",
+      "로봇",
+      "드론",
+      "機器人",
+      "無人機"
+    ],
+    "festival": [
+      "festival",
+      "parade",
+      "carnival",
+      "祭り",
+      "フェス",
+      "축제",
+      "節慶",
+      "嘉年華"
+    ],
+    "people": [
+      "world record",
+      "first person",
+      "first woman",
+      "first man",
+      "oldest",
+      "youngest",
+      "世界記録",
+      "世界初",
+      "最年少",
+      "最高齢",
+      "세계 최초",
+      "세계 기록",
+      "최고령",
+      "최연소",
+      "金氏",
+      "世界紀錄",
+      "創舉"
+    ]
+  },
+  "acceptance": {
+    "minPerCountry": {
+      "GLOBAL": 3
+    },
+    "minPerTag": {
+      "people": 1
+    },
+    "minTotal": 10
+  },
+  "columns": [
+    "country",
+    "title",
+    "publisher",
+    "publishedAt",
+    "candidateUrl",
+    "publisherUrl",
+    "change",
+    "tags",
+    "dateHints",
+    "videoStatus",
+    "alsoReportedBy"
+  ],
+  "sources": [
+    {
+      "id": "gl-festival",
+      "country": "GLOBAL",
+      "language": "en",
+      "kind": "news",
+      "type": "googleNews",
+      "query": "festival OR parade OR carnival this weekend",
+      "window": "7d",
+      "limit": 12
+    },
+    {
+      "id": "gl-expo",
+      "country": "GLOBAL",
+      "language": "en",
+      "kind": "news",
+      "type": "googleNews",
+      "query": "expo OR convention OR exhibition opens",
+      "window": "7d",
+      "limit": 12
+    },
+    {
+      "id": "gl-awards",
+      "country": "GLOBAL",
+      "language": "en",
+      "kind": "news",
+      "type": "googleNews",
+      "query": "awards ceremony OR award show",
+      "window": "7d",
+      "limit": 10
+    },
+    {
+      "id": "gl-championship",
+      "country": "GLOBAL",
+      "language": "en",
+      "kind": "news",
+      "type": "googleNews",
+      "query": "championship final OR world championship",
+      "window": "7d",
+      "limit": 10
+    },
+    {
+      "id": "gl-robot-ai",
+      "country": "GLOBAL",
+      "language": "en",
+      "kind": "news",
+      "type": "googleNews",
+      "query": "robot competition OR robot fight OR humanoid robot games",
+      "window": "7d",
+      "limit": 10
+    },
+    {
+      "id": "gl-people-record",
+      "country": "GLOBAL",
+      "language": "en",
+      "kind": "news",
+      "type": "googleNews",
+      "query": "\"world record\" OR \"first person to\"",
+      "window": "7d",
+      "limit": 12
+    },
+    {
+      "id": "jp-events",
+      "country": "JP",
+      "language": "ja",
+      "kind": "news",
+      "type": "googleNews",
+      "query": "開幕 イベント OR 初開催 OR 開催へ",
+      "window": "7d",
+      "limit": 10
+    },
+    {
+      "id": "jp-people",
+      "country": "JP",
+      "language": "ja",
+      "kind": "news",
+      "type": "googleNews",
+      "query": "世界記録 OR 世界初 OR 最年少 OR 最高齢",
+      "window": "7d",
+      "limit": 8
+    },
+    {
+      "id": "kr-events",
+      "country": "KR",
+      "language": "ko",
+      "kind": "news",
+      "type": "googleNews",
+      "query": "축제 개막 OR 박람회 개막 OR 개최 예정",
+      "window": "7d",
+      "limit": 10
+    },
+    {
+      "id": "kr-people",
+      "country": "KR",
+      "language": "ko",
+      "kind": "news",
+      "type": "googleNews",
+      "query": "세계 최초 OR 세계 기록 OR 최연소 OR 최고령",
+      "window": "7d",
+      "limit": 8
+    },
+    {
+      "id": "tw-events",
+      "country": "TW",
+      "language": "zh-TW",
+      "kind": "news",
+      "type": "googleNews",
+      "query": "開幕 展覽 OR 演唱會 OR 嘉年華",
+      "window": "7d",
+      "limit": 10
+    }
+  ]
+}

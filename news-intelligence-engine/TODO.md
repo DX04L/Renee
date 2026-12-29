@@ -17,3 +17,9 @@
 - [x] 程式版本 dd6f0a3a6c278795f3b0e8a35e46cc8ef288f38e；branch smoke 52456176987 PASS；主分支刷新 52456229683 PASS；完整與精簡 JSON 位元組減少約 35%（不是 Token 實測）。
 
 - [x] 20:55、20:59、21:01 最小排程探針：Python runner 可執行，但 GitHub raw 與三個 RSS 網域 DNS 失敗。詳見 ON-DEMAND.md；停止重試，B 未達完整驗收。
+
+- [x] 2026-12-29 Owner 改向：先寫好三套 Python 程式並共用一個引擎，GPT 串接之後再談。共用引擎放 DX04L/shared-engines `engines/news-intelligence`（候選分支），Renee 以固定版本複製；三個 profile 設定、離線 fixture 與測試完成（shared 19 項、Renee 10 項，離線全過）。
+- [ ] 三個 profile 的真實 RSS smoke（PR CI 執行；結果見 PR）。生活與活動的查詢字與門檻需依實際結果調整。
+- [ ] Owner 確認生活新聞影片規則：`videoPolicy` prefer（現行 prompt，允許圖文並標註）或 only（只標記待查影片，不刪資料）。
+- [ ] 日本電視台 YouTube 頻道 feed：引擎已支援 `youtubeChannel`，頻道 ID 需先核實才加入設定，不猜。
+- [ ] shared-engines PR 合併後，更新 `vendor/` 複本與 lock 的 revision。

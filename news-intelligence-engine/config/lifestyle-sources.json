@@ -1,0 +1,243 @@
+{
+  "profile": "lifestyle",
+  "maxAgeHours": 168,
+  "utcOffsetHours": 8,
+  "countries": [
+    "JP",
+    "KR"
+  ],
+  "kinds": [
+    "news"
+  ],
+  "emptyIsDegraded": false,
+  "videoPolicy": "prefer",
+  "_videoPolicyNote": "prefer = current prompt (image-only allowed, marked). only = Owner's newer verbal preference; flags rows without proven video as needsVideoCheck, never drops them. Owner to confirm.",
+  "tags": {
+    "travel": [
+      "観光",
+      "旅行",
+      "訪日",
+      "インバウンド",
+      "観光客",
+      "聖地巡礼",
+      "オーバーツーリズム",
+      "観光公害",
+      "관광",
+      "여행",
+      "관광객",
+      "방한",
+      "방일"
+    ],
+    "food": [
+      "グルメ",
+      "スイーツ",
+      "ラーメン",
+      "メニュー",
+      "食べ",
+      "飲食",
+      "맛집",
+      "디저트",
+      "메뉴",
+      "음식",
+      "먹거리",
+      "빵",
+      "카페"
+    ],
+    "crowd": [
+      "行列",
+      "殺到",
+      "売り切れ",
+      "品薄",
+      "爆買い",
+      "人気",
+      "웨이팅",
+      "품절",
+      "오픈런",
+      "대란",
+      "줄서기",
+      "인기"
+    ],
+    "tourismConflict": [
+      "迷惑",
+      "オーバーツーリズム",
+      "観光公害",
+      "トラブル",
+      "マナー",
+      "민폐",
+      "오버투어리즘",
+      "갈등",
+      "무단"
+    ],
+    "serviceTech": [
+      "アプリ",
+      "予約システム",
+      "新サービス",
+      "Wi-Fi",
+      "앱",
+      "예약 시스템",
+      "서비스 출시"
+    ],
+    "koreanJapanTravel": [
+      "韓国人観光客",
+      "韓国人旅行者",
+      "일본인 관광객",
+      "일본 여행"
+    ]
+  },
+  "excludeHints": {
+    "entertainment": [
+      "アイドル",
+      "俳優",
+      "女優",
+      "ドラマ",
+      "映画",
+      "アニメ",
+      "声優",
+      "芸能",
+      "아이돌",
+      "배우",
+      "드라마",
+      "영화",
+      "예능",
+      "컴백",
+      "연예",
+      "콘서트"
+    ]
+  },
+  "acceptance": {
+    "minPerCountry": {
+      "JP": 4,
+      "KR": 4
+    },
+    "minPerTag": {
+      "travel": 2,
+      "food": 1
+    },
+    "minTotal": 8
+  },
+  "columns": [
+    "country",
+    "title",
+    "publisher",
+    "publishedAt",
+    "candidateUrl",
+    "publisherUrl",
+    "change",
+    "tags",
+    "flags",
+    "videoStatus",
+    "alsoReportedBy"
+  ],
+  "sources": [
+    {
+      "id": "jp-inbound",
+      "country": "JP",
+      "language": "ja",
+      "kind": "news",
+      "type": "googleNews",
+      "query": "外国人観光客",
+      "window": "3d",
+      "limit": 10
+    },
+    {
+      "id": "jp-inbound-crowd",
+      "country": "JP",
+      "language": "ja",
+      "kind": "news",
+      "type": "googleNews",
+      "query": "インバウンド 行列 OR 殺到 OR 売り切れ",
+      "window": "3d",
+      "limit": 10
+    },
+    {
+      "id": "jp-overtourism",
+      "country": "JP",
+      "language": "ja",
+      "kind": "news",
+      "type": "googleNews",
+      "query": "オーバーツーリズム OR 迷惑観光客 OR 観光公害",
+      "window": "3d",
+      "limit": 10
+    },
+    {
+      "id": "jp-food-crowd",
+      "country": "JP",
+      "language": "ja",
+      "kind": "news",
+      "type": "googleNews",
+      "query": "行列 グルメ OR 売り切れ スイーツ",
+      "window": "3d",
+      "limit": 10
+    },
+    {
+      "id": "jp-korean-tourists",
+      "country": "JP",
+      "language": "ja",
+      "kind": "news",
+      "type": "googleNews",
+      "query": "韓国人観光客",
+      "window": "3d",
+      "limit": 10
+    },
+    {
+      "id": "jp-tv-feature",
+      "country": "JP",
+      "language": "ja",
+      "kind": "news",
+      "type": "googleNews",
+      "query": "密着 外国人 観光",
+      "window": "3d",
+      "limit": 10
+    },
+    {
+      "id": "kr-foreign-tourists",
+      "country": "KR",
+      "language": "ko",
+      "kind": "news",
+      "type": "googleNews",
+      "query": "외국인 관광객",
+      "window": "3d",
+      "limit": 10
+    },
+    {
+      "id": "kr-japanese-tourists",
+      "country": "KR",
+      "language": "ko",
+      "kind": "news",
+      "type": "googleNews",
+      "query": "일본인 관광객",
+      "window": "3d",
+      "limit": 10
+    },
+    {
+      "id": "kr-food-waiting",
+      "country": "KR",
+      "language": "ko",
+      "kind": "news",
+      "type": "googleNews",
+      "query": "웨이팅 맛집 OR 오픈런",
+      "window": "3d",
+      "limit": 10
+    },
+    {
+      "id": "kr-sold-out",
+      "country": "KR",
+      "language": "ko",
+      "kind": "news",
+      "type": "googleNews",
+      "query": "품절 대란",
+      "window": "3d",
+      "limit": 10
+    },
+    {
+      "id": "kr-travel-hotspot",
+      "country": "KR",
+      "language": "ko",
+      "kind": "news",
+      "type": "googleNews",
+      "query": "요즘 뜨는 여행지 OR 관광객 몰려",
+      "window": "3d",
+      "limit": 10
+    }
+  ]
+}
