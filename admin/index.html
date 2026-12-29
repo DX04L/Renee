@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>帳號管理｜Renee</title>
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<header><div><h1>帳號管理</h1><nav class="top"></nav></div></header>
+<section class="panel" id="requestsPanel">
+  <h2>待審核</h2>
+  <p class="muted small">從 LF 登入、但還不在名單上的人。</p>
+  <div id="requests" class="muted">讀取中…</div>
+</section>
+<section class="panel">
+  <h2>名單</h2>
+  <form id="add" class="inline">
+    <input type="email" id="addEmail" placeholder="Google 帳號 email" required size="28">
+    <select id="addRole"><option value="member">成員</option><option value="admin">管理員</option></select>
+    <button class="btn small" type="submit">新增</button>
+  </form>
+  <p class="msg small" id="msg"></p>
+  <table><thead><tr><th>帳號</th><th>角色</th><th>狀態</th><th>最近使用</th><th></th></tr></thead><tbody id="users"></tbody></table>
+  <p class="muted small" id="supers"></p>
+</section>
+<section class="panel">
+  <h2>操作紀錄</h2>
+  <div id="audit" class="muted small"></div>
+</section>
+<section class="panel muted small">
+  <p>權限：成員可以看新聞排程；管理員可以重跑、改定時、管理成員；Superuser 另外可以管理管理員。Superuser 名單在 Cloudflare 的 <code>SUPERUSER_EMAILS</code> 設定，不在這裡改。</p>
+  <p>停用或強制登出會立刻結束那個人在所有裝置上的登入。</p>
+</section>
+<script type="module" src="admin.js"></script>
+</body>
+</html>

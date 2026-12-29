@@ -69,6 +69,10 @@ Owner direction 2026-12-29: write and test all three Python programs first on on
 - Keywords only add `tags` and `flags`; nothing is dropped by keyword. Lifestyle `videoPolicy` is `prefer` (Owner 2026-12-29: maximum scope, keep video and image/text candidates); `only` would flag rows without proven video as `needsVideoCheck` and still keep them.
 - Tests: `python3 -m unittest discover -s tests` (offline). Live smoke: PR workflow `news-intelligence-smoke.yml` runs all three profiles against real RSS, read-only, uploads JSON as an artifact.
 
+## Site, admin and timers (2026-12-29)
+
+The Renee site (`worker/`, `wrangler.toml`) serves `/news-intelligence-engine/admin/`: sign-in through LF, a clock synced to the server, schedules aligned to the ChatGPT report times and editable by admins, latest data per profile, and rerun. Its cron starts `.github/workflows/news-intelligence-publish.yml` (manual dispatch, one profile or all) before each report; results land in `data/<profile>/`. Cloud Run is planned as the runner: [CLOUD-RUN-PLAN.md](docs/CLOUD-RUN-PLAN.md). See [worker/README.md](../worker/README.md).
+
 ## Next step
 
 Phase 2：12/29 首輪 B 因過期資料 fallback，不能用於評估引擎效益。依 Owner 新決議，12/30 12:00 在獨立 B 對照組進行一次性測試。GPT 直接執行 collector，詳細見 [ON-DEMAND.md](docs/ON-DEMAND.md)。已驗證開發環境直接收集；排程主機執行需另驗證。第一套完成後由 Owner 評估用量再決定第二套。

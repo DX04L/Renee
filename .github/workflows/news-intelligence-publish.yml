@@ -1,6 +1,16 @@
-name: News intelligence optional manual diagnostic refresh
+name: News intelligence manual collect and publish
+# Manual only (no schedule). Triggered by hand or by the Renee admin (/api/rerun).
+# Runs the chosen profile(s) against live RSS and commits candidate JSON to
+# news-intelligence-engine/data/<profile>/ so GPT can read it with the GitHub connector.
 on:
   workflow_dispatch:
+    inputs:
+      profile:
+        description: Which profile to collect
+        type: choice
+        options: [breaking-news, lifestyle, weekly-events, all]
+        default: breaking-news
+run-name: collect ${{ inputs.profile }}
 permissions:
   contents: write
 concurrency:
@@ -9,24 +19,43 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: news-intelligence-engine
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 1
           ref: main
+      - name: Offline tests
+        run: python3 -m unittest discover -s tests
       - name: Collect current candidates
+        id: collect
+        env:
+          PROFILE: ${{ inputs.profile }}
         run: |
-          python3 -m unittest discover -s news-intelligence-engine/tests
-          python3 news-intelligence-engine/src/collect.py \
-            --previous news-intelligence-engine/data/breaking-news/latest.json \
-            --out news-intelligence-engine/data/breaking-news/latest.json \
-            --brief-out news-intelligence-engine/data/breaking-news/brief.json
+          set +e
+          if [ "$PROFILE" = all ]; then list="breaking-news lifestyle weekly-events"; else list="$PROFILE"; fi
+          status=0
+          for p in $list; do
+            mkdir -p "data/$p"
+            python3 src/collect.py --profile "$p" --previous "data/$p/latest.json" \
+              --out "data/$p/latest.json" --brief-out "data/$p/brief.json"
+            code=$?
+            echo "$p exit=$code"
+            [ "$code" = 0 ] || status=1
+          done
+          echo "status=$status" >> "$GITHUB_OUTPUT"
       - name: Publish candidate metadata
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add news-intelligence-engine/data/breaking-news/latest.json news-intelligence-engine/data/breaking-news/brief.json
+          git add data/
           git diff --cached --quiet && exit 0
-          git commit -m "data: refresh breaking news pilot candidates"
+          git commit -m "data: refresh news candidates (${{ inputs.profile }})"
+          git pull --rebase origin main
           git push origin HEAD:main
+      - name: Fail the run if a profile missed its acceptance
+        if: steps.collect.outputs.status != '0'
+        run: exit 1

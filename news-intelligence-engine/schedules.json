@@ -1,0 +1,11 @@
+{
+  "timezone": "Asia/Taipei",
+  "utcOffsetHours": 8,
+  "gptSource": "ChatGPT 排程快照 2026-12-29（人工同步，不是即時讀取；ChatGPT 排程沒有可用的外部 API）",
+  "collectLeadMinutes": 15,
+  "profiles": [
+    {"id": "breaking-news", "name": "台韓日新聞雷達", "gpt": {"repeat": "daily", "times": ["12:00", "18:00"]}},
+    {"id": "lifestyle", "name": "韓日生活新聞", "gpt": {"repeat": "daily", "times": ["21:00"]}},
+    {"id": "weekly-events", "name": "每週活動雷達", "gpt": {"repeat": "weekly", "weekday": 0, "times": ["17:00"]}}
+  ]
+}

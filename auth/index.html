@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>登入｜Renee</title>
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body class="center">
+<main class="panel narrow">
+  <h1>Renee</h1>
+  <p id="status" role="status">登入使用 LF 的 Google 帳號。</p>
+  <p><a class="btn" id="go" href="#">用 LF 帳號登入</a></p>
+  <p class="muted small">按下後會先到 LF；LF 已登入就會直接回來。</p>
+</main>
+<script type="module">
+const LF = "https://linfamily.pages.dev";
+const q = new URLSearchParams(location.search);
+const ret = /^\/(?!\/)/.test(q.get("return") || "") ? q.get("return") : "/news-intelligence-engine/admin/";
+const lf = LF + "/renee-auth/?" + new URLSearchParams({ return: ret });
+document.getElementById("go").href = lf;
+const status = document.getElementById("status");
+let has = null;
+try { has = localStorage.getItem("renee_session"); } catch {}
+if (q.get("signedout")) status.textContent = "已登出。";
+else if (q.get("entry") === "absent") status.textContent = "LF 還沒登入。請先在 LF 登入，再按下面的按鈕。";
+else if (q.get("entry") === "refused") status.textContent = "LF 的登入暫時讀不到，請再試一次。";
+else if (has) location.replace(ret);
+else if (q.get("from") === "lf") location.replace(lf);
+</script>
+</body>
+</html>

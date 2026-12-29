@@ -1,0 +1,13 @@
+.git
+.github
+.assetsignore
+wrangler.toml
+worker
+.gitignore
+.wrangler
+node_modules
+**/__pycache__
+**/tests
+**/fixtures
+**/*.py
+**/vendor

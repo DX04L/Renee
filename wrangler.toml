@@ -1,0 +1,31 @@
+# One Cloudflare Worker serves the whole DX04L/Renee repo as a site, plus /api for sign-in
+# (handed over by LF), accounts and the news admin. Code: worker/.
+# Connect it once with Workers Builds (Cloudflare dashboard > Workers & Pages > Create >
+# Import a repository > DX04L/Renee). After that every push to main deploys automatically.
+# Nothing secret lives here. Set in the dashboard (Settings > Variables and Secrets):
+#   SUPERUSER_EMAILS  (text)   comma-separated Google emails with full control
+#   GITHUB_TOKEN      (secret) fine-grained token, DX04L/Renee only, Actions: read and write
+name = "renee"
+main = "worker/entry.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = true
+keep_vars = true
+
+[assets]
+directory = "."
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+not_found_handling = "404-page"
+
+# Accounts, sessions, schedule and audit trail: one SQLite-backed Durable Object (free plan).
+[[durable_objects.bindings]]
+name = "STORE"
+class_name = "ReneeStore"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ReneeStore"]
+
+# Checks every 5 minutes whether a collect time (ChatGPT report time minus the lead) came due.
+[triggers]
+crons = ["*/5 * * * *"]
