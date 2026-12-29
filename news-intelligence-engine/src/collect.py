@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import sys
+import uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
@@ -80,8 +81,8 @@ def parse_feed(raw, source, now, max_age_hours):
             "id": key(country, kind, guid),
             "country": country, "language": source["language"], "kind": kind,
             "title": title, "candidateUrl": link, "publishedAt": utcstamp(date) if date else None,
-            "publisher": publisher_name or ("Google Trends" if kind == "trend" else None),
-            "publisherUrl": publisher_url,
+            "publisher": publisher_name or source.get("publisher") or ("Google Trends" if kind == "trend" else None),
+            "publisherUrl": publisher_url or source.get("publisherUrl"),
             "sourceId": source["id"],
             "videoStatus": "unknown",
             "verification": "candidate_only"
@@ -121,6 +122,20 @@ def collect_source(source, now, max_age_hours):
         return [], health
 
 
+def collect_with_fallback(source, now, max_age_hours):
+    rows, health = collect_source(source, now, max_age_hours)
+    if rows or not source.get("fallback"):
+        return rows, health
+    alternate = {**source, **source["fallback"]}
+    alternate.pop("fallback", None)
+    rows, state = collect_source(alternate, now, max_age_hours)
+    state["replaces"] = source["id"]
+    state["primaryStatus"] = health["status"]
+    if health.get("error"):
+        state["primaryError"] = health["error"]
+    return rows, state
+
+
 def bundle(config, results, now, previous=None):
     previous = previous or {}
     old = {it["id"]: it for it in previous.get("items", [])}
@@ -136,7 +151,7 @@ def bundle(config, results, now, previous=None):
             items.append({**row, "contentHash": content_hash,
                           "change": "new" if not prior else ("unchanged" if prior.get("contentHash") == content_hash else "updated")})
     coverage = {country: {kind: sum(1 for x in items if x["country"] == country and x["kind"] == kind) for kind in ("news", "trend")} for country in ("TW", "KR", "JP")}
-    degraded = any(s["status"] != "ok" for s in health)
+    degraded = any(s["status"] != "ok" or s.get("replaces") for s in health)
     return {"schemaVersion": 1, "profile": config["profile"], "generatedAt": utcstamp(now),
             "validUntil": utcstamp(now + timedelta(minutes=90)), "candidateOnly": True,
             "degraded": degraded, "coverage": coverage, "sourceHealth": health,
@@ -149,7 +164,7 @@ def compact_bundle(result):
                "publisherUrl", "change", "reportedSearchVolume", "relatedNews"]
     return {k: result[k] for k in ("schemaVersion", "profile", "generatedAt", "validUntil",
                                     "candidateOnly", "degraded", "coverage", "sourceHealth",
-                                    "previousRunAt")} | {"columns": columns,
+                                    "previousRunAt")} | {k: result[k] for k in ("runId", "finishedAt") if k in result} | {"columns": columns,
                                     "rows": [[item.get(col) for col in columns] for item in result["items"]]}
 
 
@@ -163,20 +178,29 @@ def write_json(path, data):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", type=Path, default=ROOT / "config/breaking-news-sources.json")
-    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--stdout", action="store_true", help="Emit the current compact bundle only; no repo writes")
     parser.add_argument("--previous", type=Path)
     parser.add_argument("--brief-out", type=Path)
     args = parser.parse_args()
+    if not (args.out or args.brief_out or args.stdout):
+        parser.error("specify --stdout, --out, or --brief-out")
     config = json.loads(args.config.read_text())
     previous = json.loads(args.previous.read_text()) if args.previous and args.previous.exists() else None
     now = datetime.now(UTC)
     with ThreadPoolExecutor(max_workers=3) as pool:
-        results = list(pool.map(lambda s: collect_source(s, now, config["maxAgeHours"]), config["sources"]))
+        results = list(pool.map(lambda s: collect_with_fallback(s, now, config["maxAgeHours"]), config["sources"]))
     result = bundle(config, results, now, previous)
-    write_json(args.out, result)
+    result["runId"] = uuid.uuid4().hex
+    result["finishedAt"] = utcstamp(datetime.now(UTC))
+    if args.out:
+        write_json(args.out, result)
     if args.brief_out:
         write_json(args.brief_out, compact_bundle(result))
-    print(json.dumps({k: result[k] for k in ("generatedAt", "degraded", "coverage", "sourceHealth")}, ensure_ascii=False))
+    if args.stdout:
+        print(json.dumps(compact_bundle(result), ensure_ascii=False, separators=(",", ":")))
+    else:
+        print(json.dumps({k: result[k] for k in ("generatedAt", "degraded", "coverage", "sourceHealth")}, ensure_ascii=False))
     # Fail the live smoke if any country lacks news candidates; trends failures are explicit degradation.
     return 0 if all(v["news"] > 0 for v in result["coverage"].values()) else 2
 

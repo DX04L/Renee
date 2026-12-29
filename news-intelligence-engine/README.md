@@ -1,6 +1,6 @@
 # News Intelligence Engine — V1
 
-Status: Phase 1 live collection passed; Phase 2 one-round A/B scheduled | 2026-12-29
+Status: Phase 2 on-demand collector implemented; scheduled-host validation pending | 2026-12-29
 
 ## Purpose (Owner directive)
 
@@ -20,7 +20,7 @@ V1 是後端輔助工具，不是新新聞 App、AI Agent、管理後台或新�
 
 ## V1 architecture — one small pipeline
 
-Source config → scheduled collector → normalize/cache/dedup → compact candidate JSON → existing GPT schedules → original reports.
+GPT schedule → direct Python collector → live RSS → normalize/dedup → compact stdout JSON → GPT verifies/supplements → original report.
 
 - 程式負責固定來源掃描、來源時間、URL/video ID 去重、增量更新、初步影音 metadata、健康狀態與候選清單。
 - GPT 保留開放搜尋、重大／矛盾事件交叉核實、專題價值、真實畫面判斷、繁中摘要與原版型；不要把關鍵字作唯一淘汰門檻。
@@ -28,7 +28,7 @@ Source config → scheduled collector → normalize/cache/dedup → compact cand
 - 來源失敗、資料過舊、缺少影音證據或 GPT 讀取失敗：原排程直接恢復原搜尋流程，不能空報、湊題或悄悄降低覆蓋。
 - 先證實 GPT 原排程能讀取候選資料，且只讀必要欄位；可用之授權 GitHub connector、既有執行環境或最小讀取端點作候選，不假定 ChatGPT 能執行本機腳本或存取私人 API。
 - 不建立新的付費 AI API，不擅自更換模型；若將來需程式呼叫 AI，沿用 Shared Engines ai-gateway，不重寫。V1 以不另呼叫模型為預設。
-- 本 pilot 使用 Python 3 標準函式庫 + JSON，零額外套件。優先既有 runner / GitHub Actions；不先新增資料庫、Cloudflare 帳號或多服務架構。
+- 本 pilot 使用 Python 3 標準函式庫 + JSON，零額外套件。優先 ChatGPT 主動執行 Python，不依賴 GitHub Actions 定時／推送觸發；不先新增資料庫、Cloudflare 帳號或多服務架構。
 
 ## Development sequence — Owner revision (2026-12-29)
 
@@ -61,7 +61,7 @@ Source config → scheduled collector → normalize/cache/dedup → compact cand
 
 ## Next step
 
-Phase 2：main 候選檔自動更新已實測成功，一次性 18:00 A/B 已建立；等待真實新舊報告驗收。候選來源為 Google News / Trends 台韓日 RSS（不等於完整媒體覆蓋），GPT 必須驗證原始新聞與補搜；資料 90 分鐘有效。`data/breaking-news/brief.json` 是 GPT 入口，`latest.json` 保留完整診斷。預定 2026-12-29 17:35 台北時間更新；一次測試後清理 cron。詳見 TODO.md。
+Phase 2：12/29 首輪 B 因過期資料 fallback，不能用於評估引擎效益。依 Owner 新決議，12/30 12:00 在獨立 B 對照組進行一次性測試。GPT 直接執行 collector，詳細見 [ON-DEMAND.md](docs/ON-DEMAND.md)。已驗證開發環境直接收集；排程主機執行需另驗證。第一套完成後由 Owner 評估用量再決定第二套。
 
 ## Decision record
 
