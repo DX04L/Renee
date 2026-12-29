@@ -11,7 +11,7 @@
   ],
   "emptyIsDegraded": false,
   "videoPolicy": "prefer",
-  "_videoPolicyNote": "prefer = current prompt (image-only allowed, marked). only = Owner's newer verbal preference; flags rows without proven video as needsVideoCheck, never drops them. Owner to confirm.",
+  "_videoPolicyNote": "prefer: Owner 2026-12-29 chose maximum scope; both video and image/text candidates are kept and marked. only would flag rows without proven video as needsVideoCheck (never drops them).",
   "tags": {
     "travel": [
       "観光",
