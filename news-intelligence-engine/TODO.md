@@ -24,3 +24,9 @@
 - [x] 生活新聞影片規則：Owner 2026-12-29 要「最大範圍」，維持 `videoPolicy: prefer`，影片與圖文候選都收並標示。
 - [ ] 日本電視台 YouTube 頻道 feed：引擎已支援 `youtubeChannel`，頻道 ID 需先核實才加入設定，不猜。
 - [x] shared-engines PR #53 已合併（main 4848148），`vendor/` lock 改指向合併後版本。
+
+- [x] 2026-12-29 Renee 站：LF 登入、帳號管理、新聞排程後台、每 5 分鐘定時觸發、手動蒐集可選 profile（Renee PR #3、LinFamily PR #365，皆已合併）。
+- [ ] Owner：Cloudflare Workers Builds 連 DX04L/Renee（名稱 renee）、設定 SUPERUSER_EMAILS 與 GITHUB_TOKEN，之後一起測登入、帳號、改定時、重跑。
+- [ ] 從 LF 登出時一併登出 Renee（Cozy 用 js/cozy-logout.js；Renee 尚未做）。
+- [ ] weekly-events 的 dateHints 在實測 111 筆中為 0：活動日期要改從官方頁或 GPT 補，查詢字也要改成「未來 7 天」導向。
+- [ ] Cloud Run 取代 GitHub Actions 執行（計畫見 docs/CLOUD-RUN-PLAN.md，等 Owner 開帳務）。
