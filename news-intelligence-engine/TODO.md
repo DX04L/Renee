@@ -23,4 +23,4 @@
 - [ ] 依實測調整：跨媒體去重未涵蓋標題尾端「（媒體名）」或「 | 欄目 | 媒體」；JP 查詢會抓到日文報導的韓國新聞；活動 profile 混入已過的活動、dateHints 多為空；kr-food-trend 查無結果。品質需與 Owner 對照 GPT 報告後再調。
 - [x] 生活新聞影片規則：Owner 2026-12-29 要「最大範圍」，維持 `videoPolicy: prefer`，影片與圖文候選都收並標示。
 - [ ] 日本電視台 YouTube 頻道 feed：引擎已支援 `youtubeChannel`，頻道 ID 需先核實才加入設定，不猜。
-- [ ] shared-engines PR 合併後，更新 `vendor/` 複本與 lock 的 revision。
+- [x] shared-engines PR #53 已合併（main 4848148），`vendor/` lock 改指向合併後版本。
