@@ -1,0 +1,30 @@
+name: News intelligence pilot smoke
+on:
+  push:
+    branches: ['research/news-intelligence-pilot']
+    paths:
+      - 'news-intelligence-engine/src/**'
+      - 'news-intelligence-engine/config/**'
+      - 'news-intelligence-engine/tests/**'
+      - '.github/workflows/news-intelligence-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Essential unit tests
+        run: python3 -m unittest discover -s news-intelligence-engine/tests -v
+      - name: Live RSS collection
+        run: python3 news-intelligence-engine/src/collect.py --out /tmp/news-candidates.json
+      - name: Retain candidate metadata for verification
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: news-candidates
+          path: /tmp/news-candidates.json
+          if-no-files-found: warn
+          retention-days: 1

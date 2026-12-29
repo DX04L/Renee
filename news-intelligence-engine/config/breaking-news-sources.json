@@ -1,0 +1,12 @@
+{
+  "profile": "breaking-news",
+  "maxAgeHours": 24,
+  "sources": [
+    {"id":"tw-news","country":"TW","language":"zh-TW","kind":"news","url":"https://news.google.com/rss?hl=zh-TW&gl=TW&ceid=TW:zh-Hant","limit":12},
+    {"id":"kr-news","country":"KR","language":"ko","kind":"news","url":"https://news.google.com/rss?hl=ko&gl=KR&ceid=KR:ko","limit":12},
+    {"id":"jp-news","country":"JP","language":"ja","kind":"news","url":"https://news.google.com/rss?hl=ja&gl=JP&ceid=JP:ja","limit":12},
+    {"id":"tw-trends","country":"TW","language":"zh-TW","kind":"trend","url":"https://trends.google.com/trending/rss?geo=TW","limit":8},
+    {"id":"kr-trends","country":"KR","language":"ko","kind":"trend","url":"https://trends.google.com/trending/rss?geo=KR","limit":8},
+    {"id":"jp-trends","country":"JP","language":"ja","kind":"trend","url":"https://trends.google.com/trending/rss?geo=JP","limit":8}
+  ]
+}
