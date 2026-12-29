@@ -1,6 +1,8 @@
 # TODO — V1
 - [ ] 確認 Renee repo 登錄與 Project Anchor（未登錄前不自行編造 Repo Code/Document ID）。
 - [ ] Phase 0：確認現有 GPT 排程讀取小型候選 JSON 的授權路徑及原格式輸出。
+  - [x] 合成樣本 `fixtures/phase0-smoke.json` 已提交；目前互動 GitHub Connector 讀回成功（2 筆，禁止當成新聞發布）。
+  - [ ] 一次性 GPT 排程宿主的唯讀測試已建立（2026-12-29 12:41 台北時間）；等待實際結果，不更動原三個排程。成功後再以真實候選驗證原格式及品質。
 - [ ] Source Registry、RSS/HTML collector（韓日生活先行）。
 - [ ] 正規化、增量、去重、快取與來源健康。
 - [ ] 影音證據及 compact candidates。
