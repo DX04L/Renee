@@ -1,6 +1,6 @@
 # News Intelligence Engine — V1
 
-Status: Phase 1 live collection passed; Phase 2 one-round A/B preparation | 2026-12-29
+Status: Phase 1 live collection passed; Phase 2 one-round A/B scheduled | 2026-12-29
 
 ## Purpose (Owner directive)
 
@@ -61,4 +61,8 @@ Source config → scheduled collector → normalize/cache/dedup → compact cand
 
 ## Next step
 
-Phase 2：驗證 main 候選檔自動更新，再建立一次性 18:00 A/B。候選來源為 Google News / Trends 台韓日 RSS（不等於完整媒體覆蓋），GPT 必須驗證原始新聞與補搜；資料 90 分鐘有效。`data/breaking-news/brief.json` 是 GPT 入口，`latest.json` 保留完整診斷。預定 2026-12-29 17:35 台北時間更新；一次測試後清理 cron。詳見 TODO.md。
+Phase 2：main 候選檔自動更新已實測成功，一次性 18:00 A/B 已建立；等待真實新舊報告驗收。候選來源為 Google News / Trends 台韓日 RSS（不等於完整媒體覆蓋），GPT 必須驗證原始新聞與補搜；資料 90 分鐘有效。`data/breaking-news/brief.json` 是 GPT 入口，`latest.json` 保留完整診斷。預定 2026-12-29 17:35 台北時間更新；一次測試後清理 cron。詳見 TODO.md。
+
+## Decision record
+
+- [V1 新舊工作流程、分工、品質與 Token 目標（2026-12-29）](docs/V1-WORKFLOW-AND-TOKEN-TARGETS.md)：包含比較圖、保留推薦功能、A/B 驗收條件；效益目標不是實測。
