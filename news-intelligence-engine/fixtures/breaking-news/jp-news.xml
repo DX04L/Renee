@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>fixture (test data, not news)</title>
+<item><title>（測試）大雪で新幹線に遅れ - 例示メディアA</title><link>https://example.com/fixture/8947060</link><guid>（測試）大雪で新幹線に遅れ - 例示メディアA</guid><pubDate>Tue, 29 Dec 2026 03:00:00 GMT</pubDate><source url="https://example.com/例示メディアA">例示メディアA</source></item>
+<item><title>（測試）大雪で新幹線に遅れ！ - 例示メディアB</title><link>https://example.com/fixture/11939525</link><guid>（測試）大雪で新幹線に遅れ！ - 例示メディアB</guid><pubDate>Tue, 29 Dec 2026 03:00:00 GMT</pubDate><source url="https://example.com/例示メディアB">例示メディアB</source></item>
+<item><title>（測試）年末の帰省ラッシュ始まる - 例示メディアC</title><link>https://example.com/fixture/72890507</link><guid>（測試）年末の帰省ラッシュ始まる - 例示メディアC</guid><pubDate>Tue, 29 Dec 2026 03:00:00 GMT</pubDate><source url="https://example.com/例示メディアC">例示メディアC</source></item>
+</channel></rss>

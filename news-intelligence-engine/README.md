@@ -1,6 +1,6 @@
 # News Intelligence Engine — V1
 
-Status: Phase 2 on-demand collector implemented; scheduled-host validation pending | 2026-12-29
+Status: three profiles on the shared engine (candidate branch, offline tests pass; live RSS smoke runs in PR CI); scheduled-host validation and GPT integration pending | 2026-12-29
 
 ## Purpose (Owner directive)
 
@@ -58,6 +58,16 @@ GPT schedule → direct Python collector → live RSS → normalize/dedup → co
 開工先照 Core AI cmd save-tokens 告知建議模型：文件／重複工作用輕量模型；一般程式開發用中等推理；真正跨系統困難才升級，完成後降回。先找成熟工具，只讀相關程式和差異，最多 2–3 次同方式失敗後改道；避免重複掃 repo、無關 agent、過度工程。每小階段保存最新 SHA、完成狀態、下一步。
 
 需要外部 Gemini 協作時，提供單一可直接貼上的精簡 handoff（目標、工作目錄、SHA、輸入輸出、允許修改範圍、必要測試、返回 patch/檔案），由 Owner 自行送出及貼回；不得自動串接或擅自替換排程模型。
+
+## Three profiles on one shared engine (2026-12-29, candidate)
+
+Owner direction 2026-12-29: write and test all three Python programs first on one shared engine; GPT integration comes after.
+
+- Engine: `vendor/news_engine.py`, a pinned copy of [`DX04L/shared-engines` `engines/news-intelligence`](https://github.com/DX04L/shared-engines/tree/main/engines/news-intelligence) (private repo; lock in `vendor/shared-engines-lock.json`, checked by tests). Fetch, RSS/Atom parsing, Google News URLs, age filter, dedup across outlets, delta, source health, tags, video detection, date hints, acceptance and compact output live there.
+- Profiles here are config only: `config/breaking-news-sources.json` (unchanged sources, same output columns), `config/lifestyle-sources.json` (JP/KR travel, food, crowd, overtourism queries), `config/weekly-events-sources.json` (global events, awards, sports, robot/AI, people records; 7-day date hints).
+- Run: `python3 src/collect.py --profile lifestyle --stdout`. Old command `python3 src/collect.py --config config/breaking-news-sources.json --stdout` still works. `--fixtures fixtures/<profile>` runs offline on synthetic test data (output marked `fixtureMode: true`, never news). Exit 0 = profile acceptance passed, 2 = not passed (reasons in `acceptance`), 1 = bad config.
+- Keywords only add `tags` and `flags`; nothing is dropped by keyword. Lifestyle `videoPolicy` is `prefer` (Owner 2026-12-29: maximum scope, keep video and image/text candidates); `only` would flag rows without proven video as `needsVideoCheck` and still keep them.
+- Tests: `python3 -m unittest discover -s tests` (offline). Live smoke: PR workflow `news-intelligence-smoke.yml` runs all three profiles against real RSS, read-only, uploads JSON as an artifact.
 
 ## Next step
 

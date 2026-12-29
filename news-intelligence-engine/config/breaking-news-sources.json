@@ -1,6 +1,26 @@
 {
   "profile": "breaking-news",
   "maxAgeHours": 24,
+  "utcOffsetHours": 8,
+  "countries": [
+    "TW",
+    "KR",
+    "JP"
+  ],
+  "kinds": [
+    "news",
+    "trend"
+  ],
+  "emptyIsDegraded": true,
+  "acceptance": {
+    "minNewsPerCountry": {
+      "TW": 1,
+      "KR": 1,
+      "JP": 1
+    }
+  },
+  "maxWorkers": 3,
+  "minIntervalSeconds": 1.0,
   "sources": [
     {
       "id": "tw-news",

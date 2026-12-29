@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>fixture (test data, not news)</title>
+<item><title>（測試）서울 한파 특보 발효 - 예시언론A</title><link>https://example.com/fixture/71219278</link><guid>（測試）서울 한파 특보 발효 - 예시언론A</guid><pubDate>Tue, 29 Dec 2026 03:00:00 GMT</pubDate><source url="https://example.com/예시언론A">예시언론A</source></item>
+<item><title>（測試）국회 예산안 처리 - 예시언론B</title><link>https://example.com/fixture/69418310</link><guid>（測試）국회 예산안 처리 - 예시언론B</guid><pubDate>Tue, 29 Dec 2026 03:00:00 GMT</pubDate><source url="https://example.com/예시언론B">예시언론B</source></item>
+</channel></rss>

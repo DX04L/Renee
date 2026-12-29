@@ -1,11 +1,12 @@
 name: News intelligence pilot smoke
 on:
-  push:
-    branches: ['research/news-intelligence-pilot']
+  pull_request:
     paths:
       - 'news-intelligence-engine/src/**'
+      - 'news-intelligence-engine/vendor/**'
       - 'news-intelligence-engine/config/**'
       - 'news-intelligence-engine/tests/**'
+      - 'news-intelligence-engine/fixtures/**'
       - '.github/workflows/news-intelligence-smoke.yml'
   workflow_dispatch:
 permissions:
@@ -13,18 +14,50 @@ permissions:
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: news-intelligence-engine
     steps:
       - uses: actions/checkout@v4
-      - name: Essential unit tests
-        run: python3 -m unittest discover -s news-intelligence-engine/tests -v
-      - name: Live RSS collection
-        run: python3 news-intelligence-engine/src/collect.py --out /tmp/news-candidates.json
-      - name: Retain candidate metadata for verification
+        with:
+          persist-credentials: false
+      - name: Offline unit and fixture tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Live RSS collection, all three profiles (read-only, no commit)
+        run: |
+          set +e
+          status=0
+          for p in breaking-news lifestyle weekly-events; do
+            python3 src/collect.py --profile "$p" --stdout > "/tmp/news-$p.json"
+            code=$?
+            echo "$p exit=$code"
+            python3 - "$p" <<'PY'
+          import json, sys
+          p = sys.argv[1]
+          x = json.load(open(f"/tmp/news-{p}.json"))
+          print(json.dumps({"profile": p, "rows": len(x["rows"]), "degraded": x["degraded"],
+                            "acceptance": x["acceptance"], "coverage": x["coverage"],
+                            "health": [(s["sourceId"], s["status"], s.get("count"), s.get("error")) for s in x["sourceHealth"]]},
+                           ensure_ascii=False, indent=1))
+          cols = x["columns"]
+          seen = {}
+          for r in x["rows"]:
+              row = dict(zip(cols, r))
+              key = row["country"]
+              if seen.get(key, 0) < 4:
+                  seen[key] = seen.get(key, 0) + 1
+                  print(" sample", row["country"], row.get("tags") or row.get("kind"), row.get("dateHints") or "",
+                        (row["title"] or "")[:80], "|", row.get("publisher"), row.get("publishedAt"))
+          PY
+            [ "$code" = 0 ] || status=1
+          done
+          exit $status
+      - name: Retain candidate metadata for review
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: news-candidates
-          path: /tmp/news-candidates.json
+          path: /tmp/news-*.json
           if-no-files-found: warn
-          retention-days: 1
+          retention-days: 3
