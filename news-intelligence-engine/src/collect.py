@@ -2,7 +2,6 @@
 import argparse
 import hashlib
 import json
-import re
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
@@ -15,7 +14,6 @@ from xml.etree import ElementTree as ET
 UTC = timezone.utc
 MAX_BYTES = 2_000_000
 ROOT = Path(__file__).resolve().parents[1]
-HT = "{https://trends.google.com/trending/rss}"
 
 
 def utcstamp(value):
@@ -145,11 +143,29 @@ def bundle(config, results, now, previous=None):
             "previousRunAt": previous.get("generatedAt"), "items": items}
 
 
+def compact_bundle(result):
+    """A lossless candidate projection (minus internal hashes and repeated defaults)."""
+    columns = ["country", "kind", "title", "publisher", "publishedAt", "candidateUrl",
+               "publisherUrl", "change", "reportedSearchVolume", "relatedNews"]
+    return {k: result[k] for k in ("schemaVersion", "profile", "generatedAt", "validUntil",
+                                    "candidateOnly", "degraded", "coverage", "sourceHealth",
+                                    "previousRunAt")} | {"columns": columns,
+                                    "rows": [[item.get(col) for col in columns] for item in result["items"]]}
+
+
+def write_json(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    tmp.replace(path)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", type=Path, default=ROOT / "config/breaking-news-sources.json")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--previous", type=Path)
+    parser.add_argument("--brief-out", type=Path)
     args = parser.parse_args()
     config = json.loads(args.config.read_text())
     previous = json.loads(args.previous.read_text()) if args.previous and args.previous.exists() else None
@@ -157,10 +173,9 @@ def main():
     with ThreadPoolExecutor(max_workers=3) as pool:
         results = list(pool.map(lambda s: collect_source(s, now, config["maxAgeHours"]), config["sources"]))
     result = bundle(config, results, now, previous)
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    tmp = args.out.with_suffix(".tmp")
-    tmp.write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-    tmp.replace(args.out)
+    write_json(args.out, result)
+    if args.brief_out:
+        write_json(args.brief_out, compact_bundle(result))
     print(json.dumps({k: result[k] for k in ("generatedAt", "degraded", "coverage", "sourceHealth")}, ensure_ascii=False))
     # Fail the live smoke if any country lacks news candidates; trends failures are explicit degradation.
     return 0 if all(v["news"] > 0 for v in result["coverage"].values()) else 2

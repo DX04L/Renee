@@ -1,6 +1,6 @@
 # News Intelligence Engine — V1
 
-Status: Phase 0 transport passed; single-report A/B pilot planned | 2026-12-29
+Status: Phase 1 live collection passed; Phase 2 one-round A/B preparation | 2026-12-29
 
 ## Purpose (Owner directive)
 
@@ -28,7 +28,7 @@ Source config → scheduled collector → normalize/cache/dedup → compact cand
 - 來源失敗、資料過舊、缺少影音證據或 GPT 讀取失敗：原排程直接恢復原搜尋流程，不能空報、湊題或悄悄降低覆蓋。
 - 先證實 GPT 原排程能讀取候選資料，且只讀必要欄位；可用之授權 GitHub connector、既有執行環境或最小讀取端點作候選，不假定 ChatGPT 能執行本機腳本或存取私人 API。
 - 不建立新的付費 AI API，不擅自更換模型；若將來需程式呼叫 AI，沿用 Shared Engines ai-gateway，不重寫。V1 以不另呼叫模型為預設。
-- 先用 Node.js 22 + 成熟 RSS/HTML 套件 + JSON（或確有需要才 SQLite）。優先既有 runner / GitHub Actions；不先新增資料庫、Cloudflare 帳號或多服務架構。
+- 本 pilot 使用 Python 3 標準函式庫 + JSON，零額外套件。優先既有 runner / GitHub Actions；不先新增資料庫、Cloudflare 帳號或多服務架構。
 
 ## Development sequence — Owner revision (2026-12-29)
 
@@ -61,4 +61,4 @@ Source config → scheduled collector → normalize/cache/dedup → compact cand
 
 ## Next step
 
-Phase 1：先開發台韓日即時新聞雷達的最小 collector，資料確認可用後才建立一輪 A/B 測試排程。詳見 TODO.md 與 core-ai/KICKOFF.md。
+Phase 2：驗證 main 候選檔自動更新，再建立一次性 18:00 A/B。候選來源為 Google News / Trends 台韓日 RSS（不等於完整媒體覆蓋），GPT 必須驗證原始新聞與補搜；資料 90 分鐘有效。`data/breaking-news/brief.json` 是 GPT 入口，`latest.json` 保留完整診斷。預定 2026-12-29 17:35 台北時間更新；一次測試後清理 cron。詳見 TODO.md。

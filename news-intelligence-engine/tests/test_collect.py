@@ -3,7 +3,7 @@ import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from collect import bundle, parse_feed
+from collect import bundle, compact_bundle, parse_feed
 
 NOW = datetime(2026, 12, 29, 5, tzinfo=timezone.utc)
 SRC = {"id":"tw-news", "country":"TW", "language":"zh-TW", "kind":"news", "limit":12}
@@ -31,6 +31,11 @@ class CollectorTest(unittest.TestCase):
         self.assertEqual(later["items"][0]["change"], "unchanged")
         self.assertTrue(later["degraded"])
         self.assertEqual(later["coverage"]["JP"]["news"], 0)
+        brief = compact_bundle(later)
+        self.assertEqual(len(brief["rows"]), len(later["items"]))
+        row = dict(zip(brief["columns"], brief["rows"][0]))
+        self.assertEqual(row["candidateUrl"], rows[0]["candidateUrl"])
+        self.assertEqual(row["change"], "unchanged")
     def test_trend_metadata(self):
         source = dict(SRC, kind="trend", id="tw-trends")
         xml = b'<rss xmlns:h="http://example.com/namespace"><channel><item><title>Topic</title><link>https://example.com/trend</link><h:approx_traffic>1000+</h:approx_traffic><h:news_item><h:news_item_title>Related</h:news_item_title><h:news_item_url>https://example.com/story</h:news_item_url></h:news_item></item></channel></rss>'
