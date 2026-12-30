@@ -1,35 +1,44 @@
 # News Intelligence Engine — HANDOFF
-更新：2026-12-29（Asia/Taipei）；核對 main fb1e635e7d821d9783351ea94f9d15fd0a78fc10；程式基線 a91bfe3fdb4b5a7eca2e9fcbadbc27a1a7b03609。範圍：新聞蒐集引擎、排程整合、A/B 驗收及後續執行平台。
+更新：2026-12-30（Asia/Taipei）；核對 main `eaf9f132db9bfcde1ffc12472b171d1fe58e243f`。範圍：三個新聞引擎、Renee 後台、GPT 排程、A/B 驗收。以下是截至 11:23 的交接，不代表 12:00 測試已完成。
 
 ## 1. 目標
-為電視新聞選題提供即時候選。保留既有 AI 排程、輸出品質及格式，將可確定性處理的工作移出 AI，降低用量。三個 profile 共用引擎，先完成 breaking-news，再擴充生活與活動。不得為節省用量降低品質。
+為電視新聞選題提供候選，將固定來源蒐集、正規化、去重及 compact JSON 移出 AI，保留原報告的品質、搜尋廣度、影音、專題與格式。以最低資源成本達到相同或更佳品質。
 
 ## 2. 現況與架構
-GitHub 為程式正本；無正式 API 網址。src/collect.py、config/breaking-news-sources.json、tests/test_collect.py、data/breaking-news/brief.json、fixtures/phase0-smoke.json、docs/ON-DEMAND.md、README.md、TODO.md。Python 標準庫 RSS 蒐集、正規化、去重、增量、快取、來源健康、compact JSON。--stdout 不寫 repo；schemaVersion=1、profile=breaking-news、candidateOnly=true、columns/rows、runId、generatedAt/finishedAt/validUntil、coverage/sourceHealth/degraded。候選非已查證新聞，聚合連結需找原文。有效期90分鐘。TW Google News 429 時台視 RSS 一次備援並標 degraded。
-下一架構：AI 主動觸發 HTTPS API → 外部 Python runtime → JSON → AI 補搜、查證、分析、報告。Cloud Run 優先評估，Cloudflare 保留網站與輕量 API；尚未部署。完整私人排程快照另見私有交接附件，不在公開 repo。
+- [正式新聞後台](https://renee.darren710404.workers.dev/news-intelligence-engine/admin/)；[帳號管理](https://renee.darren710404.workers.dev/admin/)；LF Google 帶入。Worker 每 5 分鐘檢查到期時間（不是每 5 分鐘蒐集）；觸發 GitHub Actions `.github/workflows/news-intelligence-publish.yml`（workflow_dispatch、ubuntu-latest），執行 Python，再寫回 main 的 `data/<profile>/brief.json` / `latest.json`；GPT 報告先讀 brief，再補搜與查證。
+- 程式：`src/collect.py`、`config/*-sources.json`、`vendor/news_engine.py`（DX04L/shared-engines 的 `engines/news-intelligence` 固定版本，lock 同目錄）、`tests/`、`worker/`、`wrangler.toml`（repo 根目錄）。
+- 3 profiles：breaking-news（台韓日）、lifestyle（韓日）、weekly-events（活動與人物）。各有獨立候選檔；候選非新聞定稿。契約 schemaVersion=1、candidateOnly=true、columns/rows、runId、generatedAt/finishedAt/validUntil、coverage/sourceHealth/acceptance。有效期 90 分鐘。
+- 2026-12-30 後台已儲存全域提前 30 分鐘。台北時間：即時新聞 11:30/17:30 蒐集、12:00/18:00 報告；生活 20:30/21:00；週日活動 16:30/17:00。後台時間手動同步 GPT，不會修改 GPT 排程。
+- Cloudflare 已設定 GitHub fine-grained token（僅 Renee、Actions read/write、Metadata read-only；無 Contents 權限；2027-12-30 到期），存於 Worker Secret `GITHUB_TOKEN`。Workflow 用本身 GitHub token 的 contents: write 寫資料。超級使用者設定已可登入。不記錄任何權杖值或身份資訊。
 
 ## 3. 已決定與被否決的事
-不依賴 GitHub Actions cron（曾未刷新），不以過期快照或普通搜尋冒充 B。AI 仍是觸發者，不把排程移走。Cloud Run 先做最小 API，驗證 GPT 排程可呼叫及收回結果才部署 collector；不先建通用平台、不改寫 Python 為 Workers。無額外付費 AI API。第二 profile 暫停，第一 profile 驗收及 Owner 用量決策後才開發。
+- 現階段採 Cloudflare Cron + 公開 repo 的標準 GitHub Actions runner，不開 Cloud Run，不新增付費 AI API。Cloud Run 僅備案，原因：現有 Actions 已可實際蒐集，先驗證完整流程。舊 GPT 直接 Python/RSS 遇 scheduled host DNS 失敗；不重試該路徑、不使用過期快照冒充引擎。
+- 三個 Python profiles 已完成；先驗收 breaking-news 一次性 B 組，再決定是否整合另兩組。
+- 不改原 A 組正式排程，B 組維持同一截止時間、原完整規格、報告格式、模型及搜尋偏好。Owner 驗收後才切換正式排程。
 
 ## 4. 不能碰的規則
-原正式三排程不改時間、對話、格式、品質、模型偏好。A/B 獨立執行，不互讀答案；跨對話記憶隔離僅指令約束，未證實技術隔離。模型設定未公開則不得聲稱已核對。只用已授權工具；不使用 Browser，需操作主控台由 Owner 手動執行。不得公開私人 prompt、排程 ID、憑證。未驗證不得部署或切換正式排程。Cloud Run 帳務與授權需 Owner 同意。先讀治理規範及節省用量指令。
+不公開私人 Prompt、排程 ID、憑證、帳號或私人記憶；私有排程快照見 Core AI handoff 索引。A/B 獨立：B 禁止讀取 A 組答案、報告、其他對話或跨對話記憶；技術隔離尚未證實。不能以模型自估或耗時冒充實測 Token。資料不足時明確標示 B 測試失敗並照原流程搜尋，不能宣稱引擎成功。未經 Owner 同意不切換正式排程、不移除原流程、不更換模型、不開新帳務。換 ChatGPT 帳號不代表原帳號的自動化、Prompt 或記憶會轉移；先確認授權及獨立排程所在帳號。
 
 ## 5. 怎麼測試、上線、退回
-在 news-intelligence-engine 執行 python3 src/collect.py --config config/breaking-news-sources.json --stdout；python3 -m unittest discover -s tests。驗證 exit 0、三國皆有新聞、schema、runId、時間、sourceHealth、完整候選；degraded 補搜。無資料不得假成功。Cloud Run 先用受控認證 endpoint 回傳 nonce/runId、時間、RSS HTTP 結果；驗證實際 GPT 背景排程呼叫而非手動開頁。再封裝現有 collector、限制固定任務與來源、逾時、費用、權限，不提供任意命令執行。原 workflow manual-only，不依賴它；本交接 PR 僅文件，依已知 workflow 不觸發新聞部署。退回：保留原 A 排程、停用試驗 endpoint，程式回到已知基線，未經同意不改 main。
+- 在 `news-intelligence-engine`：`python3 -m unittest discover -s tests`；`python3 src/collect.py --profile breaking-news --stdout`（live RSS，需要網路）。其他 profile 以對應名稱取代；fixture 不能當作實際新聞。
+- 後台立即重跑，確認 GitHub Actions success、brief 的時間/acceptance/coverage/sourceHealth、候選數與原文連結。Cron 檢查 next collect/last dispatch 是否為定時、且不重複觸發。GPT 用授權 GitHub Connector 讀最新 brief，驗證有效期與 runId。
+- A/B 衡量：相同模型/推理、原 Prompt、12:00 資訊截止、格式、品質標準及獨立執行。比較題材、原始來源、時效、地域覆蓋、可用影音、專題價值、錯漏。先找平台可驗證的每次 run Token（input/output/cached/reasoning，依平台實際欄位）；若有同口徑總 Token，節省率=(A-B)/A×100%。若平台不公開，記錄 NA，不作百分比 Token 結論；另比較 A/B 實際耗時、搜尋/工具請求數（可取得才記）、候選 JSON bytes/候選數/採用數及報告長度。代理指標分開列，不當 Token 換算；單輪只能初步判斷，品質不退、Owner 同意才切換。兩帳號訂閱/用量計量可能不同，不把全帳戶剩餘額度當單次 Token。
+- Worker Builds 連 main，合併文件 PR 也可能觸發 Worker 自動部署（視 watch paths），本交接不改程式、設定或資料。退回：保留 A 原流程，B 停止；後台可暫停個別蒐集。需要改 Cloudflare 帳號或 Secret 請 Owner 操作。
 
 ## 6. 已驗證／未驗證
-已驗證（歷史紀錄見 ON-DEMAND/TODO）：Phase0 GPT 排程 connector 讀 synthetic fixture PASS；12/29 GitHub run 52456176987、52456229683 PASS，39候選、6/6；compact bytes 約減35%，不是 token。19:18 開發環境 39候選、6/6、9秒、4 tests。18:00 A/B 無效：B 讀到13:25過期資料，0候選，fallback；A 186秒、B 62秒不代表節省。19:21 排程讀原檔但未執行。20:55 Python 可用、SHA mismatch；20:59 runner exit1 GitHub raw DNS 失敗；21:01 三 RSS 網域 DNS 失敗。未證實永久限制。原始 blob 校驗：collect.py 9cbd084b378881705d5f9d9fe541d11bf8faed58；config 57958da51d9585092c67d5218cffc9333e1587cb。
-未驗證：排程端完整 collector、外部 API 呼叫、Cloud Run、品質/實際 token 節省、模型一致性、技術隔離。B 12/30 午報仍保留原試驗入口，DNS 不通即失敗。不得以此宣稱可上線。
+- 已驗證：2026-12-29 [collect all](https://github.com/DX04L/Renee/actions/runs/52543626697) success；三 profiles 39/80/111 候選，acceptance 均 pass。12/30 Owner 截圖確認 LF 登入 Superuser、Cron Every 5 minutes、Token 警告消失、最近執行可見、後台儲存 30 分鐘。
+- 12/30 [手動 collect breaking-news](https://github.com/DX04L/Renee/actions/runs/52670327361) success；main `eaf9f132`，11:22:11 台北 generatedAt，11:22:14 finishedAt，validUntil 12:52:11，39 rows，acceptance pass，runId `8a714c09e5784dbdab75ad7b6004bfb8`。已用 Connector 讀回實際 JSON；手動通路已證實。
+- 歷史：12/29 synthetic connector probe 通過，但晚報舊資料過期導致 B 無效；直接 scheduled Python DNS 失敗，詳 [ON-DEMAND](docs/ON-DEMAND.md)（歷史方案，不是目前入口）。
+- 未驗證：11:30 自動觸發、12:00 GPT B 真正讀取最新 brief、B 排程指令是否已實際更新（已提供 Owner，未能查到原帳號排程）、A/B 品質、模型一致性、技術隔離、實際 Token。今次截止前沒有兩份報告，不宣稱節省。
 
 ## 7. 未完成清單
-2026-12-29 深夜更新：Renee 站（`worker/`、`wrangler.toml`，PR #3 已合併）提供 LF 帶入的 Google 登入、帳號管理 `/admin/`、新聞排程後台（伺服器校正時鐘、可改後台定時、重跑）與每 5 分鐘的定時觸發；執行目前走手動觸發的 GitHub Actions（`news-intelligence-publish.yml`，可選 profile，結果寫入 `data/<profile>/`）。LF PR #365 已合併上線（`/renee-auth/`、站主限定的「新聞排程」格子）。待 Owner：在 Cloudflare 用 Workers Builds 連 DX04L/Renee、設定 `SUPERUSER_EMAILS` 與 `GITHUB_TOKEN`（見 `worker/README.md`）。Cloud Run 取代 Actions 的計畫在 `docs/CLOUD-RUN-PLAN.md`，未部署。
-2026-12-29 晚更新：Owner 改為先完成三套程式。共用引擎在 DX04L/shared-engines `engines/news-intelligence`（PR #53 已合併，main 4848148），本 repo PR #2 以固定版本複製並新增 lifestyle、weekly-events profile；離線測試全過，真實 RSS 由 PR CI 驗證（39／79／111 筆）。GPT 串接、Cloud Run 暫緩。
-P0：Owner 手動開通 Cloud Run 測試（先確認帳務、認證與 GPT 可呼叫方式）；最小 endpoint 及一次排程 smoke；通過後部署 collector 並做完整非 AI 流程驗收；再經 Owner 同意更新 B 入口。若未及原定測試時間，標記無效並另約，不改 A。P1：同一截止時間獨立 A/B，對比題材、影音、來源、時效、覆蓋、補搜、錯漏、耗時與可取得的實際用量；無 token 數據只報代理指標。Owner 驗收後才切換。P2：共用引擎生活 profile、活動 profile，逐一驗收。P3：Program Execution Engine 架構及 Personal Digital Infrastructure 正本定位、repo 登錄/Anchor 待核實。
-盤點：main fb1e635；research/news-intelligence-pilot dd6f0a3 已有主線後續版本；test-write d503428 僅權限測試，不合併。交接前無 open PR。無其他待合併程式。私人排程快照含現行三組及 B/舊試驗。
+1. P0：確認 11:30 自動 collect success 與 12:00 B 讀取該輪有效 brief；B 不提前、不偷看 A。若逾時，標記本輪無效，請 Owner 決定再測，不新增長期排程。
+2. P1：依第 5 節 A/B 比較；Owner 批准後才切換 breaking-news，再逐一整合及驗證另外兩個 profile。
+3. 後台顯示缺陷：過期資料仍可顯示「正常」，需區分資料時效及執行成功；LF 登出連動 Renee 尚未做。既有 TODO：跨媒體去重標題尾綴、地區誤判、活動過去日期/dateHints 缺失、來源覆蓋等，依品質驗收再調整；不要過度開發。
+4. Cloud Run 暫緩。Token 到期前由 Owner 更新 Secret；如 GPT 新帳號無權限，請授權 GitHub Connector（Core AI 私有 repo 也需授權）。
+5. 盤點時無 open issue/PR、無本次未合併程式；歷史分支 docs/renee-site-handoff、docs/site-live-check、feat/renee-site-admin、feat/three-profiles-shared-engine、handoff/news-intelligence-20261229、research/news-intelligence-pilot、test-write，勿為交接重新合併或刪除。本輪僅交接文件 PR。
 
 ## 8. 依任務再讀的文件
-- [README](README.md)、[TODO](TODO.md)、[ON-DEMAND](docs/ON-DEMAND.md)
-- [Core AI cmd](https://github.com/DX04L/core-AI/blob/main/cmd.md)
-- [Core AI handoff](https://github.com/DX04L/core-AI/blob/main/memory/HANDOFF.md)
-- [Token efficient dev](https://github.com/DX04L/core-AI/blob/main/skills/token-efficient-dev.skill.md)
-- [Development guidelines](https://github.com/DX04L/core-AI/blob/main/development/guidelines/INDEX.md)
+- [README](README.md)、[TODO](TODO.md)、[ON-DEMAND（歷史）](docs/ON-DEMAND.md)、[Cloud Run 備案](docs/CLOUD-RUN-PLAN.md)、[Worker README](../worker/README.md)
+- [Core AI handoff](https://github.com/DX04L/core-AI/blob/main/memory/HANDOFF.md)、[Core AI cmd](https://github.com/DX04L/core-AI/blob/main/cmd.md)
+- [Shared Engine](https://github.com/DX04L/shared-engines/tree/main/engines/news-intelligence)
